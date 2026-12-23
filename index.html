@@ -137,7 +137,7 @@ function list(){
     const head=`<div class="row"><b>${esc(i.name)}</b><span class="tag">${i.price?rp(i.price):"Belum ada harga"}</span><span>Stok ${i.stock}</span>`;
     if(tab=="Kasir")return head+`<button class="p" data-act="masukkan" data-id="${i.id}" ${i.price?"":"disabled"}>Tambah</button></div>`;
     if(tab=="Barang")return head+`<button data-act="edit" data-id="${i.id}">Edit</button><button data-act="hapus" data-id="${i.id}">Hapus</button></div>`;
-    return head+`<input type="number" min="0" data-fisik="${i.id}" value="${fisik[i.id]??""}" placeholder="Fisik"></div>`;
+    return head+`<input type="number" min="0" data-fisik="${i.id}" value="${fisik[i.id]??""}" placeholder="Fisik"><button class="p" data-act="stok" data-id="${i.id}">+ Tambah stok</button></div>`;
   }).join("")||"<p>Belum ada barang.</p>";
   if(!items.length&&role=="admin"&&tab=="Barang")$("list").innerHTML+=`<button data-act="awal">Isi 18 barang awal</button>`;
   if(tab=="Kasir")total();
@@ -249,6 +249,15 @@ const act={
     data.split("|").forEach((s,n)=>{const [name,price]=s.split(":");b.set(doc(db,"items","awal"+n),{name,price:+price,stock:0})});
     await b.commit();
   },
+  async stok(id){
+    const i=items.find(x=>x.id==id),v=prompt("Jumlah barang masuk untuk "+i.name+":");
+    if(v===null)return;
+    const n=Number(v);if(!Number.isInteger(n)||n<=0)return alert("Isi angka bulat lebih dari 0.");
+    const b=writeBatch(db);
+    b.set(doc(collection(db,"opname")),{name:i.name,before:i.stock,after:i.stock+n,diff:n,ket:"Barang masuk",...who()});
+    b.update(doc(db,"items",id),{stock:increment(n)});
+    await b.commit();
+  },
   async opname(){
     const c=items.filter(i=>i.id in fisik);if(!c.length)return alert("Isi jumlah fisik dulu.");
     if(!confirm(`Sesuaikan stok ${c.length} barang?`))return;
@@ -258,7 +267,7 @@ const act={
   },
   async riwayat(){
     const s=await getDocs(query(collection(db,"opname"),orderBy("at","desc")));
-    unduh("opname.csv",[["Waktu","Barang","Sistem","Fisik","Selisih","Petugas"],...s.docs.map(x=>x.data()).map(d=>[waktu(d),d.name,d.before,d.after,d.diff,d.email])]);
+    unduh("opname.csv",[["Waktu","Barang","Sistem","Fisik","Selisih","Petugas","Keterangan"],...s.docs.map(x=>x.data()).map(d=>[waktu(d),d.name,d.before,d.after,d.diff,d.email,d.ket||"Opname"])]);
   },
   async lapor(){
     const s=await getDocs(query(collection(db,"sales"),where("at",">=",new Date($("d1").value+"T00:00:00")),where("at","<=",new Date($("d2").value+"T23:59:59.999")),orderBy("at","desc")));
