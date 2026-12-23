@@ -59,7 +59,14 @@ import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,initia
 import {getFirestore,collection,doc,getDoc,getDocs,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,writeBatch,increment,serverTimestamp,query,where,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // GANTI dengan konfigurasi proyek Firebase Anda
-const firebaseConfig={apiKey:"ISI",authDomain:"ISI.firebaseapp.com",projectId:"ISI",appId:"ISI"};
+const firebaseConfig = {
+  apiKey: "AIzaSyAKUcGjv-HwVApQfZs5DBW6vKhcoKr9_s4",
+  authDomain: "silaku-f2a71.firebaseapp.com",
+  projectId: "silaku-f2a71",
+  storageBucket: "silaku-f2a71.firebasestorage.app",
+  messagingSenderId: "581479896434",
+  appId: "1:581479896434:web:c8af32397eef421a77f9eb"
+};
 
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
 const $=id=>document.getElementById(id),rp=n=>"Rp "+Number(n).toLocaleString("id-ID");
