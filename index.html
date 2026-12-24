@@ -45,7 +45,7 @@ header{background:#22141a}.row,.card,.stat,#login{background:#271619;box-shadow:
 .kop{display:flex;gap:16px;align-items:center;border-bottom:3px double #000;padding-bottom:8px}.kop img{width:80px}.kop h2{margin:0}
 .a4 table{width:100%;border-collapse:collapse;margin-top:14px}.a4 th,.a4 td{border:1px solid #000;padding:5px;text-align:left}
 .ttd{margin:14mm 0 0 auto;width:max-content;text-align:center;break-inside:avoid}
-@media print{:root{color-scheme:light}body{background:#fff;color:#000}body>:not(#cetak){display:none!important}#cetak{position:static}}
+@media print{:root{color-scheme:light}body{background:#fff;color:#000}body>:not(#cetak){display:none!important}html,body{margin:0!important;padding:0!important;height:auto!important}#cetak{position:absolute;left:0;top:0}}
 nav small{display:block;color:#d9a3ad;padding:16px 18px 4px}nav .more{display:none}
 @media(max-width:700px){nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap-reverse;overflow:visible;background:#22141a;padding-bottom:env(safe-area-inset-bottom)}
 nav small,nav .lain{display:none}nav button,nav .more{display:block;flex:1;width:auto;text-align:center;font-size:12px;padding:8px 2px;border:0;border-top:3px solid transparent}
@@ -164,15 +164,14 @@ function total(){
   $("total").innerHTML=`<strong>Total</strong><strong>${rp(t)}</strong>`;kembali();
 }
 function kembali(){const t=lines().reduce((a,x)=>a+x.price*x.qty,0),b=+$("bayar").value;$("kembali").textContent=b?(b<t?"Kurang "+rp(t-b):"Kembalian "+rp(b-t)):""}
-let margin=[2,6,5,5],terakhir;
-try{margin=JSON.parse(localStorage.getItem("margin"))||margin}catch{}
+let margin=[0,6,5,5],terakhir;
+try{margin=JSON.parse(localStorage.getItem("margin2"))||margin}catch{}
 function cetak(html,struk){
   const el=$("cetak");el.className=struk?"struk":"a4";el.innerHTML=html;
   let page="@page{size:A4;margin:15mm}";
   if(struk){
     el.style.padding=margin.map(Number).reduce((a,v,i)=>(a[[0,2,3,1][i]]=v+"mm",a),[]).join(" ");
-    el.style.display="block";const h=Math.ceil(el.offsetHeight*25.4/96)+3;el.style.display="";
-    page=`@page{size:58mm ${Math.max(h,60)}mm;margin:0}`;
+    page="@page{margin:0}";
   }else el.style.padding="0";
   $("hal").textContent=page;
   Promise.all([...el.querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))).then(()=>print());
@@ -188,7 +187,7 @@ const tabel=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${ro
 document.addEventListener("input",e=>{
   const d=e.target.dataset;
   if(e.target.id=="bayar")kembali();
-  if(d.margin){margin[d.margin]=Math.min(15,Math.max(0,+e.target.value));try{localStorage.setItem("margin",JSON.stringify(margin))}catch{}}
+  if(d.margin){margin[d.margin]=Math.min(15,Math.max(0,+e.target.value));try{localStorage.setItem("margin2",JSON.stringify(margin))}catch{}}
   if(d.fisik){if(e.target.value==="")delete fisik[d.fisik];else fisik[d.fisik]=Math.floor(+e.target.value)}
 });
 document.addEventListener("change",e=>{const id=e.target.dataset.qty;if(id){cart[id]=Math.max(0,Math.floor(+e.target.value));total()}});
